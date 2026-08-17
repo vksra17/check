@@ -1,25 +1,26 @@
-# 06 - Trigger: schedule (cron)
-# Runs the workflow automatically on a time schedule (like a cron job).
-# Common uses: nightly builds, dependency checks, cleanup, health checks.
+# 10 - actions/checkout
+# By default the runner is EMPTY — your code is NOT there yet.
+# actions/checkout clones your repository onto the runner so later
+# steps can see your files. It is the #1 most-used action.
 #
-# CRON FORMAT:  ┌ minute (0-59)
-#               │ ┌ hour (0-23, UTC!)
-#               │ │ ┌ day of month (1-31)
-#               │ │ │ ┌ month (1-12)
-#               │ │ │ │ ┌ day of week (0-6, Sun=0)
-#               * * * * *
-# Tip: build/verify expressions at https://crontab.guru
+# Almost every CI job starts with this step.
 
-name: 06 - Scheduled Run
+name: 10 - Checkout
 
-on:
-  schedule:
-    - cron: '0 2 * * *'      # every day at 02:00 UTC
-    - cron: '0 9 * * 1'      # every Monday at 09:00 UTC
+on: workflow_dispatch
 
 jobs:
-  scheduled-task:
+  without-checkout:
     runs-on: ubuntu-latest
     steps:
-      - name: Nightly housekeeping
-        run: echo "Running scheduled job at $(date -u)"
+      - name: Try to list files BEFORE checkout
+        run: ls -la          # your repo files are missing here
+
+  with-checkout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5      # current major version (Node 24 runtime)
+
+      - name: List files AFTER checkout
+        run: ls -la          # now your repo files are present
